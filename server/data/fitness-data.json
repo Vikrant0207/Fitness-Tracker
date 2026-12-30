@@ -1,0 +1,466 @@
+{
+  "version": 2,
+  "units": "metric",
+  "theme": "light",
+  "startDate": "2026-12-24",
+  "categories": [
+    {
+      "id": "running",
+      "name": "Running",
+      "accent": "coral",
+      "isDefault": true,
+      "fields": [
+        {
+          "id": "distance",
+          "label": "Distance",
+          "unit": "km",
+          "inputType": "number",
+          "placeholder": "0.0",
+          "isDefault": true
+        },
+        {
+          "id": "pace",
+          "label": "Pace",
+          "unit": "min/km",
+          "inputType": "pace",
+          "placeholder": "5:30",
+          "isDefault": true
+        }
+      ]
+    },
+    {
+      "id": "walking",
+      "name": "Walking",
+      "accent": "blue",
+      "isDefault": true,
+      "fields": [
+        {
+          "id": "distance",
+          "label": "Distance",
+          "unit": "km",
+          "inputType": "number",
+          "placeholder": "0.0",
+          "isDefault": true
+        },
+        {
+          "id": "time",
+          "label": "Time",
+          "unit": "min",
+          "inputType": "number",
+          "placeholder": "0",
+          "isDefault": true
+        },
+        {
+          "id": "steps",
+          "label": "Steps",
+          "unit": "steps",
+          "inputType": "integer",
+          "placeholder": "0",
+          "isDefault": true
+        }
+      ]
+    },
+    {
+      "id": "exercise",
+      "name": "Physical Exercise",
+      "accent": "emerald",
+      "isDefault": true,
+      "fields": [
+        {
+          "id": "push-ups",
+          "label": "Push Ups",
+          "unit": "reps",
+          "inputType": "integer",
+          "placeholder": "0",
+          "isDefault": true
+        },
+        {
+          "id": "sit-ups",
+          "label": "Sit Ups",
+          "unit": "reps",
+          "inputType": "integer",
+          "placeholder": "0",
+          "isDefault": true
+        },
+        {
+          "id": "squats",
+          "label": "Squats",
+          "unit": "reps",
+          "inputType": "integer",
+          "placeholder": "0",
+          "isDefault": true
+        }
+      ]
+    }
+  ],
+  "logsByDate": {
+    "2026-12-24": {
+      "date": "2026-12-24",
+      "entries": {
+        "exercise": {
+          "push-ups": {
+            "values": [
+              "0"
+            ]
+          },
+          "sit-ups": {
+            "values": [
+              "0"
+            ]
+          },
+          "squats": {
+            "values": [
+              "0"
+            ]
+          }
+        },
+        "running": {
+          "distance": {
+            "values": [
+              "0"
+            ]
+          },
+          "pace": {
+            "values": [
+              "0"
+            ]
+          }
+        },
+        "walking": {
+          "distance": {
+            "values": [
+              "1"
+            ]
+          },
+          "time": {
+            "values": [
+              "21"
+            ]
+          },
+          "steps": {
+            "values": [
+              "2832"
+            ]
+          }
+        }
+      }
+    },
+    "2026-12-26": {
+      "date": "2026-12-26",
+      "entries": {
+        "running": {
+          "distance": {
+            "values": [
+              "3.44"
+            ]
+          },
+          "pace": {
+            "values": [
+              "7:28"
+            ]
+          }
+        },
+        "walking": {
+          "distance": {
+            "values": [
+              "4"
+            ]
+          },
+          "time": {
+            "values": [
+              "57"
+            ]
+          },
+          "steps": {
+            "values": [
+              "6672"
+            ]
+          }
+        },
+        "exercise": {
+          "push-ups": {
+            "values": [
+              "0"
+            ]
+          },
+          "sit-ups": {
+            "values": [
+              "0"
+            ]
+          },
+          "squats": {
+            "values": [
+              "0"
+            ]
+          }
+        }
+      }
+    },
+    "2026-12-27": {
+      "date": "2026-12-27",
+      "entries": {
+        "running": {
+          "distance": {
+            "values": [
+              "3.31"
+            ]
+          },
+          "pace": {
+            "values": [
+              "8:46"
+            ]
+          }
+        },
+        "walking": {
+          "distance": {
+            "values": [
+              "2"
+            ]
+          },
+          "time": {
+            "values": [
+              "35"
+            ]
+          },
+          "steps": {
+            "values": [
+              "4386"
+            ]
+          }
+        },
+        "exercise": {
+          "push-ups": {
+            "values": [
+              "0"
+            ]
+          },
+          "sit-ups": {
+            "values": [
+              "0"
+            ]
+          },
+          "squats": {
+            "values": [
+              "0"
+            ]
+          }
+        }
+      }
+    },
+    "2026-12-28": {
+      "date": "2026-12-28",
+      "entries": {
+        "running": {
+          "distance": {
+            "values": [
+              "1.5"
+            ]
+          },
+          "pace": {
+            "values": [
+              "7:29"
+            ]
+          }
+        },
+        "walking": {
+          "distance": {
+            "values": [
+              "1"
+            ]
+          },
+          "time": {
+            "values": [
+              "18"
+            ]
+          },
+          "steps": {
+            "values": [
+              "2307"
+            ]
+          }
+        },
+        "exercise": {
+          "push-ups": {
+            "values": [
+              "0"
+            ]
+          },
+          "sit-ups": {
+            "values": [
+              "0"
+            ]
+          },
+          "squats": {
+            "values": [
+              "0"
+            ]
+          }
+        }
+      }
+    },
+    "2026-12-29": {
+      "date": "2026-12-29",
+      "entries": {
+        "running": {
+          "distance": {
+            "values": [
+              "0"
+            ]
+          },
+          "pace": {
+            "values": [
+              "0"
+            ]
+          }
+        },
+        "walking": {
+          "distance": {
+            "values": [
+              "7.53"
+            ]
+          },
+          "time": {
+            "values": [
+              "89"
+            ]
+          },
+          "steps": {
+            "values": [
+              "10844"
+            ]
+          }
+        },
+        "exercise": {
+          "push-ups": {
+            "values": [
+              "0"
+            ]
+          },
+          "sit-ups": {
+            "values": [
+              "0"
+            ]
+          },
+          "squats": {
+            "values": [
+              "0"
+            ]
+          }
+        }
+      }
+    },
+    "2026-12-30": {
+      "date": "2026-12-30",
+      "entries": {
+        "running": {
+          "distance": {
+            "values": [
+              "1.35"
+            ]
+          },
+          "pace": {
+            "values": [
+              "6.50"
+            ]
+          }
+        },
+        "walking": {
+          "distance": {
+            "values": [
+              "1.70"
+            ]
+          },
+          "time": {
+            "values": [
+              "20"
+            ]
+          },
+          "steps": {
+            "values": [
+              "7641"
+            ]
+          }
+        },
+        "exercise": {
+          "push-ups": {
+            "values": [
+              "15"
+            ]
+          },
+          "sit-ups": {
+            "values": [
+              "0"
+            ]
+          },
+          "squats": {
+            "values": [
+              "0"
+            ]
+          }
+        }
+      }
+    },
+    "2026-12-25": {
+      "date": "2026-12-25",
+      "entries": {
+        "running": {
+          "distance": {
+            "values": [
+              "0"
+            ]
+          },
+          "pace": {
+            "values": [
+              "0"
+            ]
+          }
+        },
+        "walking": {
+          "distance": {
+            "values": [
+              "1"
+            ]
+          },
+          "time": {
+            "values": [
+              "20"
+            ]
+          },
+          "steps": {
+            "values": [
+              "2514"
+            ]
+          }
+        },
+        "exercise": {
+          "push-ups": {
+            "values": [
+              "0"
+            ]
+          },
+          "sit-ups": {
+            "values": [
+              "0"
+            ]
+          },
+          "squats": {
+            "values": [
+              "0"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "targets": {
+    "dailyRunDistanceKm": 3,
+    "targetRunPaceSecPerKm": 360,
+    "dailyWalkSteps": 8000,
+    "dailyWalkDistanceKm": 5,
+    "dailyWalkMinutes": 45,
+    "dailyPushUps": 40,
+    "dailySitUps": 40,
+    "dailySquats": 50
+  },
+  "updatedAt": "2026-12-30T16:58:01.475Z"
+}
