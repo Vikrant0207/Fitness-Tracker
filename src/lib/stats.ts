@@ -1,7 +1,77 @@
 import type { ActivityCategoryDef, AppState, CoachInsight, CustomFieldDef, DayLog, UnitSystem } from '../types';
 import { daysAgoKey, formatShortDate, getDateRangeKeys } from '../data/defaults';
 
-export const KM_TO_MI = 0.6213711922;
+export const MI_TO_KM = 1.609344; // Exact international mile definition
+export const KM_TO_MI = 1 / MI_TO_KM;
+
+export function roundTo(num: number, decimals: number): number {
+  const factor = 10 ** decimals;
+  return Math.round(num * factor) / factor;
+}
+
+export function kmToDisplay(km: number, units: UnitSystem): number {
+  return units === 'imperial' ? km * KM_TO_MI : km;
+}
+
+export function displayToKm(value: number, units: UnitSystem): number {
+  return units === 'imperial' ? value * MI_TO_KM : value;
+}
+
+export function paceSecPerKmToDisplay(secPerKm: number, units: UnitSystem): number {
+  return units === 'imperial' ? secPerKm * MI_TO_KM : secPerKm;
+}
+
+export function displayPaceSecToPerKm(sec: number, units: UnitSystem): number {
+  return units === 'imperial' ? sec / MI_TO_KM : sec;
+}
+
+export function isDistanceUnit(unit: string): boolean {
+  return unit === 'km';
+}
+
+export function isPaceUnit(unit: string): boolean {
+  return unit === 'min/km';
+}
+
+export function convertFieldValueForDisplay(raw: string, fieldUnit: string, units: UnitSystem): string {
+  const trimmed = raw.trim();
+  if (!trimmed || units === 'metric') return raw;
+
+  if (isDistanceUnit(fieldUnit)) {
+    const n = parseFloat(trimmed);
+    if (isNaN(n) || n < 0) return raw;
+    if (n === 0) return '0';
+    return String(roundTo(n * KM_TO_MI, 2));
+  }
+
+  if (isPaceUnit(fieldUnit)) {
+    const sec = parsePaceToSeconds(trimmed);
+    if (!sec) return trimmed === '0' ? '0' : raw;
+    return formatSecondsToPace(sec * MI_TO_KM);
+  }
+
+  return raw;
+}
+
+export function convertFieldValueToCanonical(raw: string, fieldUnit: string, units: UnitSystem): string {
+  const trimmed = raw.trim();
+  if (!trimmed || units === 'metric') return raw;
+
+  if (isDistanceUnit(fieldUnit)) {
+    const n = parseFloat(trimmed);
+    if (isNaN(n) || n < 0) return raw;
+    if (n === 0) return '0';
+    return String(roundTo(n * MI_TO_KM, 4));
+  }
+
+  if (isPaceUnit(fieldUnit)) {
+    const sec = parsePaceToSeconds(trimmed);
+    if (!sec) return trimmed === '0' ? '0' : raw;
+    return formatSecondsToPace(sec / MI_TO_KM);
+  }
+
+  return raw;
+}
 
 export function parsePaceToSeconds(paceStr: string): number | null {
   const cleaned = paceStr.trim();
@@ -170,9 +240,13 @@ export function computeRangeStats(state: AppState) {
     }
   }
 
-  const avgPace = runPaces.length > 0 ? runPaces.reduce((a, b) => a + b, 0) / runPaces.length : null;
+  const avgPaceKm = runPaces.length > 0 ? runPaces.reduce((a, b) => a + b, 0) / runPaces.length : null;
   // Only flag past / today dates as missing (don't nag about empty future dates)
   const missingDates = keysUpToToday.filter((k) => !dayHasAnyData(state.logsByDate[k]));
+
+  const convertDist = (km: number) => roundTo(kmToDisplay(km, state.units), 2);
+  const convertPace = (sec: number | null) =>
+    sec !== null ? paceSecPerKmToDisplay(sec, state.units) : null;
 
   return {
     keys,
@@ -181,13 +255,13 @@ export function computeRangeStats(state: AppState) {
     activeUpToToday,
     futureLoggedCount,
     missingDates,
-    totalRunDist: Math.round(totalRunDist * 100) / 100,
-    avgPace,
-    bestRunPace,
+    totalRunDist: convertDist(totalRunDist),
+    avgPace: convertPace(avgPaceKm),
+    bestRunPace: convertPace(bestRunPace),
     bestRunPaceDate,
-    bestRunDist: Math.round(bestRunDist * 100) / 100,
+    bestRunDist: convertDist(bestRunDist),
     bestRunDistDate,
-    totalWalkDist: Math.round(totalWalkDist * 100) / 100,
+    totalWalkDist: convertDist(totalWalkDist),
     totalWalkTime: Math.round(totalWalkTime),
     totalWalkSteps: Math.round(totalWalkSteps),
     bestSteps: Math.round(bestSteps),

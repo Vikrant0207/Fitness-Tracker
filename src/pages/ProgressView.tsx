@@ -19,6 +19,9 @@ import {
   computeRangeStats,
   formatNumberCompact,
   formatSecondsToPace,
+  kmToDisplay,
+  paceSecPerKmToDisplay,
+  roundTo,
   sumFieldNumeric,
 } from '../lib/stats';
 
@@ -41,13 +44,14 @@ export function ProgressView({ state, onNavigate }: ProgressViewProps) {
     return stats.keys.map((key) => {
       const log = state.logsByDate[key];
       const [, m, d] = key.split('-');
-      const rPaceSec = avgPaceSeconds(log, 'running', 'pace');
+      const rPaceSecRaw = avgPaceSeconds(log, 'running', 'pace');
+      const rPaceSec = rPaceSecRaw ? paceSecPerKmToDisplay(rPaceSecRaw, state.units) : null;
       const row: Record<string, string | number | null> = {
         date: key,
         label: `${Number(m)}/${Number(d)}`,
-        runDist: sumFieldNumeric(log, 'running', 'distance'),
-        runPaceMin: rPaceSec ? Math.round((rPaceSec / 60) * 100) / 100 : null,
-        walkDist: sumFieldNumeric(log, 'walking', 'distance'),
+        runDist: roundTo(kmToDisplay(sumFieldNumeric(log, 'running', 'distance'), state.units), 2),
+        runPaceMin: rPaceSec ? roundTo(rPaceSec / 60, 2) : null,
+        walkDist: roundTo(kmToDisplay(sumFieldNumeric(log, 'walking', 'distance'), state.units), 2),
         walkTime: sumFieldNumeric(log, 'walking', 'time'),
         walkSteps: sumFieldNumeric(log, 'walking', 'steps'),
       };
@@ -56,7 +60,9 @@ export function ProgressView({ state, onNavigate }: ProgressViewProps) {
       }
       return row;
     });
-  }, [stats.keys, state.logsByDate, exerciseFields]);
+  }, [stats.keys, state.logsByDate, exerciseFields, state.units]);
+
+  const runDistTargetDisplay = roundTo(kmToDisplay(state.targets.dailyRunDistanceKm, state.units), 2);
 
   if (stats.activeDays === 0) {
     return (
@@ -85,7 +91,7 @@ export function ProgressView({ state, onNavigate }: ProgressViewProps) {
         <div className="card p-4">
           <div className="text-[11px] font-bold uppercase" style={{ color: 'var(--ink-muted)' }}>Longest Run</div>
           <div className="font-mono-num text-xl font-extrabold mt-1" style={{ color: 'var(--accent)' }}>
-            {stats.bestRunDist > 0 ? `${formatNumberCompact(stats.bestRunDist)} ${distUnit}` : '—'}
+            {stats.bestRunDist > 0 ? `${formatNumberCompact(stats.bestRunDist, 2)} ${distUnit}` : '—'}
           </div>
           <div className="text-[11px] mt-0.5" style={{ color: 'var(--ink-muted)' }}>
             {stats.bestRunDistDate ? formatShortDate(stats.bestRunDistDate) : 'No runs yet'}
@@ -137,7 +143,7 @@ export function ProgressView({ state, onNavigate }: ProgressViewProps) {
                   formatter={(v: number) => [`${v} ${distUnit}`, 'Distance']}
                   contentStyle={{ backgroundColor: 'var(--bg-elevated)', border: '1px solid var(--border-strong)', borderRadius: 12, fontSize: 12 }}
                 />
-                <ReferenceLine y={state.targets.dailyRunDistanceKm} stroke="var(--accent)" strokeDasharray="4 4" />
+                <ReferenceLine y={runDistTargetDisplay} stroke="var(--accent)" strokeDasharray="4 4" />
                 <Bar dataKey="runDist" fill="var(--accent)" radius={[6, 6, 3, 3]} maxBarSize={38} />
               </BarChart>
             </ResponsiveContainer>

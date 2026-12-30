@@ -17,6 +17,8 @@ import {
   formatNumberCompact,
   formatSecondsToPace,
   generateCoachInsights,
+  kmToDisplay,
+  paceSecPerKmToDisplay,
   sumFieldNumeric,
 } from '../lib/stats';
 
@@ -77,7 +79,7 @@ export function Overview({ state, onNavigate, onJumpToDate }: OverviewProps) {
             </div>
           </div>
           <div className="flex items-baseline gap-1.5">
-            <span className="font-mono-num text-3xl font-extrabold">{formatNumberCompact(stats.totalRunDist)}</span>
+            <span className="font-mono-num text-3xl font-extrabold">{formatNumberCompact(stats.totalRunDist, 2)}</span>
             <span className="text-sm font-semibold" style={{ color: 'var(--ink-muted)' }}>{distUnit}</span>
           </div>
           <div className="flex items-center justify-between text-xs pt-2 border-t" style={{ borderColor: 'var(--border)', color: 'var(--ink-secondary)' }}>
@@ -103,7 +105,7 @@ export function Overview({ state, onNavigate, onJumpToDate }: OverviewProps) {
             <span className="text-sm font-semibold" style={{ color: 'var(--ink-muted)' }}>steps</span>
           </div>
           <div className="flex items-center justify-between text-xs pt-2 border-t" style={{ borderColor: 'var(--border)', color: 'var(--ink-secondary)' }}>
-            <span>{formatNumberCompact(stats.totalWalkDist)} {distUnit}</span>
+            <span>{formatNumberCompact(stats.totalWalkDist, 2)} {distUnit}</span>
             <strong className="font-mono-num" style={{ color: 'var(--ink)' }}>{stats.totalWalkTime} min</strong>
           </div>
         </div>
@@ -209,9 +211,10 @@ export function Overview({ state, onNavigate, onJumpToDate }: OverviewProps) {
               {stats.keys.map((key) => {
                 const log = state.logsByDate[key];
                 const filled = dayHasAnyData(log);
-                const rDist = sumFieldNumeric(log, 'running', 'distance');
-                const rPace = avgPaceSeconds(log, 'running', 'pace');
-                const wDist = sumFieldNumeric(log, 'walking', 'distance');
+                const rDist = kmToDisplay(sumFieldNumeric(log, 'running', 'distance'), state.units);
+                const rPaceRaw = avgPaceSeconds(log, 'running', 'pace');
+                const rPace = rPaceRaw ? paceSecPerKmToDisplay(rPaceRaw, state.units) : null;
+                const wDist = kmToDisplay(sumFieldNumeric(log, 'walking', 'distance'), state.units);
                 const wTime = sumFieldNumeric(log, 'walking', 'time');
                 const wSteps = sumFieldNumeric(log, 'walking', 'steps');
                 return (
@@ -242,9 +245,9 @@ export function Overview({ state, onNavigate, onJumpToDate }: OverviewProps) {
                         )}
                       </div>
                     </td>
-                    <td className="px-3 py-3 text-right font-mono-num">{rDist > 0 ? formatNumberCompact(rDist) : '—'}</td>
+                    <td className="px-3 py-3 text-right font-mono-num">{rDist > 0 ? formatNumberCompact(rDist, 2) : '—'}</td>
                     <td className="px-3 py-3 text-right font-mono-num">{rPace ? formatSecondsToPace(rPace) : '—'}</td>
-                    <td className="px-3 py-3 text-right font-mono-num">{wDist > 0 ? formatNumberCompact(wDist) : '—'}</td>
+                    <td className="px-3 py-3 text-right font-mono-num">{wDist > 0 ? formatNumberCompact(wDist, 2) : '—'}</td>
                     <td className="px-3 py-3 text-right font-mono-num">{wTime > 0 ? `${wTime}m` : '—'}</td>
                     <td className="px-3 py-3 text-right font-mono-num">{wSteps > 0 ? wSteps.toLocaleString() : '—'}</td>
                     {exerciseFields.slice(0, 3).map((f) => {

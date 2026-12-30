@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Target, Download, Upload, Database, Calendar, Server, Save } from 'lucide-react';
 import type { AppState, SyncStatus, UserTargets } from '../types';
 import { exportStateAsJson } from '../lib/storage';
+import { displayToKm, kmToDisplay, roundTo } from '../lib/stats';
 
 interface GoalsSettingsProps {
   state: AppState;
@@ -24,19 +25,28 @@ export function GoalsSettings({
 }: GoalsSettingsProps) {
   const [targets, setTargets] = useState<UserTargets>(state.targets);
   const [startDate, setStartDate] = useState(state.startDate);
+  const [runDistInput, setRunDistInput] = useState(() =>
+    String(roundTo(kmToDisplay(state.targets.dailyRunDistanceKm, state.units), 2))
+  );
   const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     setTargets(state.targets);
     setStartDate(state.startDate);
-  }, [state.targets, state.startDate]);
+    setRunDistInput(String(roundTo(kmToDisplay(state.targets.dailyRunDistanceKm, state.units), 2)));
+  }, [state.targets, state.startDate, state.units]);
 
   const distUnit = state.units === 'imperial' ? 'mi' : 'km';
   const lastSavedStr = state.updatedAt ? new Date(state.updatedAt).toLocaleString() : 'Not saved yet';
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
-    onUpdateTargets(targets);
+    const parsedDisplay = parseFloat(runDistInput);
+    const nextRunDistKm =
+      !isNaN(parsedDisplay) && parsedDisplay >= 0
+        ? roundTo(displayToKm(parsedDisplay, state.units), 4)
+        : targets.dailyRunDistanceKm;
+    onUpdateTargets({ ...targets, dailyRunDistanceKm: nextRunDistKm });
     if (startDate && startDate !== state.startDate) {
       onUpdateStartDate(startDate);
     }
@@ -93,10 +103,10 @@ export function GoalsSettings({
             </label>
             <input
               type="number"
-              step="0.5"
+              step="any"
               min={0}
-              value={targets.dailyRunDistanceKm}
-              onChange={(e) => setTargets({ ...targets, dailyRunDistanceKm: parseFloat(e.target.value) || 0 })}
+              value={runDistInput}
+              onChange={(e) => setRunDistInput(e.target.value)}
               className="input-field w-full px-3 py-2 text-sm font-mono-num"
             />
           </div>

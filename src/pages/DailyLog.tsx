@@ -19,6 +19,7 @@ import type {
   CategoryAccent,
   CustomFieldDef,
   FieldInputType,
+  UnitSystem,
 } from '../types';
 import {
   addDaysKey,
@@ -30,12 +31,19 @@ import {
 } from '../data/defaults';
 import {
   avgPaceSeconds,
+  convertFieldValueForDisplay,
+  convertFieldValueToCanonical,
   dayHasAnyData,
   formatDurationFromSec,
   formatNumberCompact,
   formatSecondsToPace,
   getDisplayUnit,
   getFieldValues,
+  isDistanceUnit,
+  isPaceUnit,
+  kmToDisplay,
+  paceSecPerKmToDisplay,
+  roundTo,
   sumFieldNumeric,
 } from '../lib/stats';
 import { Modal } from '../components/Modal';
@@ -91,6 +99,66 @@ function getCategoryIcon(catId: string) {
   if (catId === 'walking') return Footprints;
   if (catId === 'exercise') return Dumbbell;
   return Sparkles;
+}
+
+function UnitAwareInput({
+  value,
+  field,
+  units,
+  onChangeCanonical,
+}: {
+  value: string;
+  field: CustomFieldDef;
+  units: UnitSystem;
+  onChangeCanonical: (canonical: string) => void;
+}) {
+  const needsConversion = isDistanceUnit(field.unit) || isPaceUnit(field.unit);
+  const displayValue = useMemo(
+    () => (needsConversion ? convertFieldValueForDisplay(value, field.unit, units) : value),
+    [value, field.unit, units, needsConversion]
+  );
+  const [focused, setFocused] = useState(false);
+  const [draft, setDraft] = useState(displayValue);
+
+  useEffect(() => {
+    if (!focused) {
+      setDraft(displayValue);
+    }
+  }, [displayValue, focused]);
+
+  const placeholderText = field.placeholder
+    ? convertFieldValueForDisplay(field.placeholder, field.unit, units)
+    : field.inputType === 'pace'
+    ? convertFieldValueForDisplay('5:30', 'min/km', units)
+    : '0';
+
+  return (
+    <input
+      type={field.inputType === 'pace' ? 'text' : 'number'}
+      inputMode={field.inputType === 'integer' ? 'numeric' : field.inputType === 'pace' ? 'text' : 'decimal'}
+      step={field.inputType === 'integer' ? 1 : 'any'}
+      min={0}
+      value={focused ? draft : displayValue}
+      placeholder={placeholderText}
+      onFocus={() => {
+        setFocused(true);
+        setDraft(displayValue);
+      }}
+      onBlur={() => setFocused(false)}
+      onChange={(e) => {
+        const raw = e.target.value;
+        setDraft(raw);
+        if (needsConversion && units === 'imperial') {
+          if (isPaceUnit(field.unit) && raw.trim().endsWith(':')) return;
+          onChangeCanonical(convertFieldValueToCanonical(raw, field.unit, units));
+        } else {
+          onChangeCanonical(raw);
+        }
+      }}
+      className="input-field px-3 py-2 text-sm font-mono-num font-semibold w-28 sm:w-32"
+      style={{ backgroundColor: 'var(--bg-elevated)' }}
+    />
+  );
 }
 
 export function DailyLog({
@@ -157,7 +225,7 @@ export function DailyLog({
     setAddFieldCatId(catId);
     setNewFieldLabel('');
     if (catId === 'running') {
-      setNewFieldUnit(state.units === 'imperial' ? 'mi' : 'km');
+      setNewFieldUnit('km');
       setNewFieldType('number');
     } else if (catId === 'walking') {
       setNewFieldUnit('min');
@@ -247,15 +315,20 @@ export function DailyLog({
     onUpdateFieldValues(selectedDate, catId, fieldId, existing);
   };
 
-  // Computed helpers for Running & Walking
-  const runDistToday = sumFieldNumeric(currentLog, 'running', 'distance');
-  const runPaceSecToday = avgPaceSeconds(currentLog, 'running', 'pace');
-  const estRunTimeSec = runDistToday > 0 && runPaceSecToday ? runDistToday * runPaceSecToday : null;
+  // Computed helpers for Running & Walking (calculated in canonical metric, converted for display)
+  const runDistKmToday = sumFieldNumeric(currentLog, 'running', 'distance');
+  const runPaceSecKmToday = avgPaceSeconds(currentLog, 'running', 'pace');
+  const estRunTimeSec = runDistKmToday > 0 && runPaceSecKmToday ? runDistKmToday * runPaceSecKmToday : null;
+  const runDistDisplayToday = kmToDisplay(runDistKmToday, state.units);
+  const runPaceDisplayToday = runPaceSecKmToday ? paceSecPerKmToDisplay(runPaceSecKmToday, state.units) : null;
+  const distUnitLabel = state.units === 'imperial' ? 'mi' : 'km';
 
-  const walkDistToday = sumFieldNumeric(currentLog, 'walking', 'distance');
+  const walkDistKmToday = sumFieldNumeric(currentLog, 'walking', 'distance');
   const walkTimeToday = sumFieldNumeric(currentLog, 'walking', 'time');
   const walkSpeed =
-    walkDistToday > 0 && walkTimeToday > 0 ? walkDistToday / (walkTimeToday / 60) : null;
+    walkDistKmToday > 0 && walkTimeToday > 0
+      ? kmToDisplay(walkDistKmToday, state.units) / (walkTimeToday / 60)
+      : null;
 
   const goPrev = () => {
     onSelectDate(addDaysKey(selectedDate, -1));
@@ -409,7 +482,7 @@ export function DailyLog({
                     <h3 className="text-[15px] sm:text-base font-extrabold tracking-tight truncate">{cat.name}</h3>
                     <p className="text-[11px] sm:text-xs truncate" style={{ color: 'var(--ink-muted)' }}>
                       {cat.id === 'running' && estRunTimeSec
-                        ? `Est. time: ${formatDurationFromSec(estRunTimeSec)} (${formatNumberCompact(runDistToday)} @ ${formatSecondsToPace(runPaceSecToday)})`
+                        ? `Est. time: ${formatDurationFromSec(estRunTimeSec)} (${formatNumberCompact(runDistDisplayToday, 2)} ${distUnitLabel} @ ${formatSecondsToPace(runPaceDisplayToday)})`
                         : cat.id === 'walking' && walkSpeed
                         ? `Avg speed: ${walkSpeed.toFixed(1)} ${state.units === 'imperial' ? 'mph' : 'km/h'}`
                         : `${cat.fields.length} ${cat.fields.length === 1 ? 'input' : 'inputs'} · Tap + to add more`}
@@ -461,13 +534,17 @@ export function DailyLog({
                   const vals = getFieldValues(currentLog, cat.id, field.id);
                   const displayUnit = getDisplayUnit(field, state.units);
                   const hasMultiple = vals.length > 1;
-                  const numericTotal =
+                  const rawNumericTotal =
                     field.inputType === 'pace'
                       ? null
                       : vals.reduce((s, v) => {
                           const n = parseFloat(v);
                           return !isNaN(n) && n > 0 ? s + n : s;
                         }, 0);
+                  const numericTotal =
+                    rawNumericTotal !== null && isDistanceUnit(field.unit)
+                      ? roundTo(kmToDisplay(rawNumericTotal, state.units), 2)
+                      : rawNumericTotal;
 
                   return (
                     <div
@@ -491,7 +568,7 @@ export function DailyLog({
                               className="text-[11px] font-mono-num font-bold px-2 py-0.5 rounded-full"
                               style={{ backgroundColor: colors.bg, color: colors.fg }}
                             >
-                              Total: {formatNumberCompact(numericTotal)} {displayUnit}
+                              Total: {formatNumberCompact(numericTotal, isDistanceUnit(field.unit) ? 2 : 1)} {displayUnit}
                             </span>
                           )}
                         </div>
@@ -535,16 +612,11 @@ export function DailyLog({
                               </span>
                             )}
                             <div className="relative">
-                              <input
-                                type={field.inputType === 'pace' ? 'text' : 'number'}
-                                inputMode={field.inputType === 'integer' ? 'numeric' : field.inputType === 'pace' ? 'text' : 'decimal'}
-                                step={field.inputType === 'integer' ? 1 : 0.1}
-                                min={0}
+                              <UnitAwareInput
                                 value={val}
-                                placeholder={field.placeholder || (field.inputType === 'pace' ? '5:30' : '0')}
-                                onChange={(e) => handleValueChange(cat.id, field.id, idx, e.target.value)}
-                                className="input-field px-3 py-2 text-sm font-mono-num font-semibold w-28 sm:w-32"
-                                style={{ backgroundColor: 'var(--bg-elevated)' }}
+                                field={field}
+                                units={state.units}
+                                onChangeCanonical={(canonical) => handleValueChange(cat.id, field.id, idx, canonical)}
                               />
                             </div>
                             {hasMultiple && (
