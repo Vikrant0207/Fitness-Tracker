@@ -261,10 +261,11 @@ export function Layout({
 
       {/* Mobile Bottom Nav */}
       <nav
-        className="md:hidden fixed bottom-0 left-0 right-0 z-40 border-t flex items-center justify-around px-1 py-1.5"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-40 border-t flex items-center justify-around px-1 pt-1.5"
         style={{
           backgroundColor: 'var(--bg-elevated)',
           borderColor: 'var(--border)',
+          paddingBottom: 'calc(0.375rem + env(safe-area-inset-bottom))',
         }}
       >
         {NAV_ITEMS.map(({ id, label, icon: Icon }) => {

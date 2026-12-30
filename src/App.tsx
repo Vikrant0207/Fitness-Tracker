@@ -144,6 +144,10 @@ export function App() {
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', state.theme === 'dark');
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeMeta) {
+      themeMeta.setAttribute('content', state.theme === 'dark' ? '#0f1012' : '#f6f5f2');
+    }
   }, [state.theme]);
 
   useEffect(() => {
