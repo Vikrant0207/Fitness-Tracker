@@ -271,7 +271,7 @@ export function DailyLog({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-[11px] font-bold uppercase tracking-wider" style={{ color: 'var(--ink-muted)' }}>
-              Starts {formatShortDate(state.startDate)} ({state.startDate}) · Future dates enabled
+              Starts {formatShortDate(state.startDate)} ({state.startDate})
             </p>
             <div className="flex items-center gap-2 flex-wrap mt-0.5">
               <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight">
@@ -395,19 +395,19 @@ export function DailyLog({
           const Icon = getCategoryIcon(cat.id);
 
           return (
-            <section key={cat.id} className="card p-5 space-y-4">
+            <section key={cat.id} className="card p-4 sm:p-5 space-y-4">
               {/* Card Header with '+' to add more exercises/fields */}
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-3">
+              <div className="flex items-center justify-between gap-2.5">
+                <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
                   <div
-                    className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
+                    className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shrink-0"
                     style={{ backgroundColor: colors.bg, color: colors.fg }}
                   >
                     <Icon className="w-5 h-5" />
                   </div>
-                  <div>
-                    <h3 className="text-base font-extrabold tracking-tight">{cat.name}</h3>
-                    <p className="text-xs" style={{ color: 'var(--ink-muted)' }}>
+                  <div className="min-w-0">
+                    <h3 className="text-[15px] sm:text-base font-extrabold tracking-tight truncate">{cat.name}</h3>
+                    <p className="text-[11px] sm:text-xs truncate" style={{ color: 'var(--ink-muted)' }}>
                       {cat.id === 'running' && estRunTimeSec
                         ? `Est. time: ${formatDurationFromSec(estRunTimeSec)} (${formatNumberCompact(runDistToday)} @ ${formatSecondsToPace(runPaceSecToday)})`
                         : cat.id === 'walking' && walkSpeed
@@ -417,7 +417,7 @@ export function DailyLog({
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
                   {cat.id === 'running' && estRunTimeSec && (
                     <span
                       className="hidden sm:inline-flex items-center gap-1 text-xs font-mono-num font-bold px-2.5 py-1 rounded-full"
@@ -430,7 +430,7 @@ export function DailyLog({
                   <button
                     type="button"
                     onClick={() => openAddField(cat.id)}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold border whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+                    className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold border whitespace-nowrap shrink-0 cursor-pointer transition-colors"
                     style={{
                       backgroundColor: colors.bg,
                       borderColor: 'transparent',
@@ -573,14 +573,14 @@ export function DailyLog({
         <button
           type="button"
           onClick={() => setAddCatOpen(true)}
-          className="w-full py-3.5 rounded-2xl border border-dashed text-sm font-bold flex items-center justify-center gap-2 cursor-pointer transition-colors"
+          className="w-full px-4 py-3.5 rounded-2xl border border-dashed text-sm font-bold text-center leading-snug cursor-pointer transition-colors"
           style={{
             borderColor: 'var(--border-strong)',
             backgroundColor: 'var(--bg-elevated)',
             color: 'var(--ink-secondary)',
           }}
         >
-          <FolderPlus className="w-4 h-4" />
+          <FolderPlus className="w-4 h-4 inline-block align-text-bottom mr-2 shrink-0" />
           <span>+ Add New Category (e.g. Cycling, Swimming, Mobility)</span>
         </button>
       </div>
