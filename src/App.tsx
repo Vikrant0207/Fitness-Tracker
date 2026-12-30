@@ -8,7 +8,7 @@ import type {
   SyncStatus,
   UserTargets,
 } from './types';
-import { createInitialState } from './data/defaults';
+import { createInitialState, daysAgoKey } from './data/defaults';
 import {
   clearLegacyLocalDraft,
   createBackendBackup,
@@ -33,7 +33,7 @@ export function App() {
   const [syncStatus, setSyncStatus] = useState<SyncStatus>('loading');
 
   const [page, setPage] = useState<PageId>('log');
-  const [selectedDate, setSelectedDate] = useState<string>(() => createInitialState().startDate);
+  const [selectedDate, setSelectedDate] = useState<string>(() => daysAgoKey(0));
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
   // Track pending dirty edits so auto-refresh on focus never overwrites unsaved typing
@@ -97,7 +97,7 @@ export function App() {
 
         setState(remote);
         if (isInitial) {
-          setSelectedDate(remote.startDate);
+          setSelectedDate(daysAgoKey(0));
         }
         setBootError(null);
         setHydrated(true);
@@ -265,7 +265,7 @@ export function App() {
       const fresh = await resetBackendState();
       dirtyRef.current = false;
       setState(fresh);
-      setSelectedDate(fresh.startDate);
+      setSelectedDate(daysAgoKey(0));
       setSyncStatus('saved');
       notify('Entries cleared (backup saved on server)', 'info');
     } catch {
