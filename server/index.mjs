@@ -274,7 +274,7 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
-    if (pathname === '/api/state' && method === 'PUT') {
+    if (pathname === '/api/state' && (method === 'PUT' || method === 'POST')) {
       const incoming = await readJsonBody(req);
       if (!incoming || typeof incoming !== 'object' || !Array.isArray(incoming.categories)) {
         sendJson(res, 400, { error: 'Invalid state payload' });

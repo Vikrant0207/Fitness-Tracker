@@ -273,7 +273,7 @@ export function App() {
   const handleServerBackup = async () => {
     try {
       await createBackendBackup();
-      notify('Server snapshot saved in server/data/backups/', 'success');
+      notify('Snapshot saved on server', 'success');
     } catch {
       notify('Could not create server backup', 'info');
     }

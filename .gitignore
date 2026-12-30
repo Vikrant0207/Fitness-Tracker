@@ -3,3 +3,6 @@ dist/
 server/data/backups/
 *.tmp
 .DS_Store
+.env
+.env.*
+.vercel
